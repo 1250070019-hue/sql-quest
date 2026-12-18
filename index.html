@@ -1008,4 +1008,117 @@ html[data-motion=off] .confettiLayer{display:none}
  .confettiLayer{display:none}
 }
 @media(max-width:600px){.demoSteps{grid-template-columns:1fr}.demoSteps button{padding:6px}}
-</style></html>
+</style>
+<!-- COURSE PRACTICE START -->
+<script>
+const courseLessons=[[{"id":"2.g01","prompt":"Viết một câu lệnh trả về tên cơ sở dữ liệu hiện tại.","hint":"Dùng hàm DB_NAME() trong SELECT.","sql":"SELECT DB_NAME() AS TenCSDL;"},{"id":"2.g02","prompt":"Liệt kê tên các bảng người dùng trong cơ sở dữ liệu hiện tại, sắp theo tên.","hint":"Đọc cột name của sys.tables và sắp xếp bằng ORDER BY.","sql":"SELECT name FROM sys.tables WHERE is_ms_shipped = 0 ORDER BY name;"},{"id":"2.g03","prompt":"Lấy 5 sinh viên có MSSV nhỏ nhất. Hiển thị MSSV và họ tên theo MSSV tăng dần.","hint":"SELECT TOP (5) kết hợp ORDER BY MSSV.","sql":"SELECT TOP (5) MSSV, HoTen FROM dbo.SINHVIEN ORDER BY MSSV;"},{"prompt":"Viết một lô lệnh khai báo ngưỡng điểm rồi lấy các dòng điểm đạt ngưỡng. Đặt GO sau lô.","sql":"DECLARE @Nguong decimal(4,2) = 8;\nSELECT MSSV, MaMH, Diem FROM dbo.DIEMSV WHERE Diem >= @Nguong;\nGO","criteria":["Khai báo biến trước khi dùng","Lọc Diem theo biến","GO đứng sau câu lệnh dùng biến"],"id":"design-0-0","design":true}],[{"id":"2.g11","prompt":"Kiểm tra các mã sinh viên xuất hiện nhiều hơn một lần. Trả MSSV và số lần xuất hiện.","hint":"Nhóm theo MSSV, dùng HAVING COUNT(*) > 1.","sql":"SELECT MSSV, COUNT(*) AS SoLan FROM dbo.SINHVIEN GROUP BY MSSV HAVING COUNT(*) > 1;"},{"id":"2.g12","prompt":"Với mỗi mã lớp có sinh viên, đếm số sinh viên. Trả mã lớp và số lượng.","hint":"MaLop là thuộc tính có thể lặp ở SINHVIEN. Dùng GROUP BY MaLop.","sql":"SELECT MaLop, COUNT(*) AS SoSV FROM dbo.SINHVIEN GROUP BY MaLop;"},{"id":"2.g13","prompt":"Tìm các dòng điểm có MSSV không tồn tại trong SINHVIEN. Trả MSSV và mã môn, kể cả khi kết quả rỗng.","hint":"LEFT JOIN từ DIEMSV sang SINHVIEN rồi lọc S.MSSV IS NULL.","sql":"SELECT D.MSSV, D.MaMH FROM dbo.DIEMSV D LEFT JOIN dbo.SINHVIEN S ON S.MSSV=D.MSSV WHERE S.MSSV IS NULL;"},{"prompt":"Từ danh sách MSSV, HoTen, MaLop, TenLop, MaMH, TenMH, Diem, viết cấu trúc bảng đã tách lớp, sinh viên, môn và điểm bằng CREATE TABLE.","sql":"CREATE TABLE dbo.LOP (MaLop char(8) PRIMARY KEY, TenLop nvarchar(80) NOT NULL);\nCREATE TABLE dbo.SINHVIEN (MSSV char(6) PRIMARY KEY, HoTen nvarchar(80) NOT NULL, MaLop char(8) REFERENCES dbo.LOP(MaLop));\nCREATE TABLE dbo.MONHOC (MaMH char(6) PRIMARY KEY, TenMH nvarchar(80) NOT NULL);\nCREATE TABLE dbo.DIEMSV (MSSV char(6) REFERENCES dbo.SINHVIEN(MSSV), MaMH char(6) REFERENCES dbo.MONHOC(MaMH), Diem decimal(4,2), PRIMARY KEY (MSSV,MaMH));","criteria":["Tách bốn bảng theo phụ thuộc dữ liệu","Khóa chính cho lớp, sinh viên và môn","Khóa ghép và khóa ngoại cho điểm"],"id":"design-1-0","design":true}],[{"id":"2.g21","prompt":"Tìm các đăng ký chưa có điểm. Trả MSSV và mã môn.","hint":"Dùng IS NULL để kiểm tra điểm chưa có.","sql":"SELECT MSSV, MaMH FROM dbo.DIEMSV WHERE Diem IS NULL;"},{"id":"2.g22","prompt":"Kiểm tra điểm nằm ngoài khoảng 0 đến 10. Trả MSSV, mã môn và điểm.","hint":"Dùng điều kiện Diem \u003c 0 OR Diem > 10.","sql":"SELECT MSSV, MaMH, Diem FROM dbo.DIEMSV WHERE Diem \u003c 0 OR Diem > 10;"},{"id":"2.g23","prompt":"Kiểm tra các cặp MSSV và mã môn bị trùng trong DIEMSV. Trả hai mã và số dòng.","hint":"Nhóm theo cả MSSV và MaMH để kiểm tra khóa ghép.","sql":"SELECT MSSV, MaMH, COUNT(*) AS SoDong FROM dbo.DIEMSV GROUP BY MSSV, MaMH HAVING COUNT(*) > 1;"},{"prompt":"Viết CREATE TABLE cho bảng đăng ký gồm MSSV, MaMH và Diem. Hai mã là khóa chính ghép, tham chiếu bảng sinh viên và môn, điểm từ 0 đến 10 hoặc NULL. Dùng tên bảng thử khác DIEMSV.","sql":"CREATE TABLE dbo.DangKyThu (\n MSSV char(6) NOT NULL REFERENCES dbo.SINHVIEN(MSSV),\n MaMH char(6) NOT NULL REFERENCES dbo.MONHOC(MaMH),\n Diem decimal(4,2) NULL CHECK (Diem BETWEEN 0 AND 10),\n PRIMARY KEY (MSSV, MaMH)\n);","criteria":["Hai mã tạo khóa chính ghép","Hai khóa ngoại tham chiếu đúng bảng","CHECK giới hạn điểm và cho phép NULL"],"id":"design-2-0","design":true}],[{"id":"1.1a","hint":"Chọn TEN_T_TP và DS từ TINH_TP, lọc DT >= 5000.","prompt":"Xuất tên tỉnh, thành phố và dân số của các tỉnh có diện tích >= 5000 km2.","sql":"SELECT\n    TEN_T_TP AS [Tên tỉnh, thành phố],\n    DS AS [Dân số]\nFROM dbo.TINH_TP\nWHERE DT >= 5000\nORDER BY TEN_T_TP;"},{"id":"1.2a","hint":"Dùng WHERE MIEN = N'Bắc'.","prompt":"Xuất tên tỉnh, thành phố và diện tích thuộc miền Bắc.","sql":"SELECT\n    TEN_T_TP AS [Tên tỉnh, thành phố],\n    DT AS [Diện tích (km2)]\nFROM dbo.TINH_TP\nWHERE MIEN = N'Bắc'\nORDER BY TEN_T_TP;"},{"id":"2.5","hint":"Dùng LIKE N'C%' để tìm tên môn bắt đầu bằng C.","prompt":"Các môn học có ký tự đầu của tên là chữ C.","sql":"SELECT TenMH AS [Tên môn học]\nFROM dbo.MONHOC\nWHERE TenMH LIKE N'C%';"}],[{"id":"2.11","hint":"Nối SINHVIEN với DIEMSV bằng MSSV, rồi nối MONHOC bằng MaMH.","prompt":"Kết quả học tập của sinh viên có MSSV 170001.","sql":"SELECT\n    S.MSSV,\n    S.HoTen,\n    M.TenMH,\n    D.Diem\nFROM dbo.SINHVIEN AS S\nINNER JOIN dbo.DIEMSV AS D\n    ON S.MSSV = D.MSSV\nINNER JOIN dbo.MONHOC AS M\n    ON D.MaMH = M.MaMH\nWHERE S.MSSV = '170001'\nORDER BY M.MaMH;"},{"id":"3.1","hint":"Giữ mọi đội bằng LEFT JOIN và đếm mã trận.","prompt":"In số trận đấu mà mỗi đội đã thi đấu. Hiển thị: MaDoi, TenDoi, SoTranDaDau. LEFT JOIN giữ cả đội chưa thi đấu trận nào.","sql":"SELECT\n    D.MaDoi,\n    D.TenDoi,\n    COUNT(K.MaTD) AS [Số trận đã đấu]\nFROM dbo.Doi AS D\nLEFT JOIN dbo.V_KetQuaTranDau AS K\n    ON D.MaDoi = K.MaDoi\nGROUP BY D.MaDoi, D.TenDoi\nORDER BY D.MaDoi;"},{"id":"5.5","hint":"Nối CC với NCC, VATTU, DUAN theo từng mã.","prompt":"Tên nhà cung cấp, vật tư và dự án có lượng cung cấp > 300 và \u003c 750.","sql":"SELECT\n    N.Ten AS [Tên nhà cung cấp],\n    V.Ten AS [Tên vật tư],\n    A.Ten AS [Tên dự án],\n    C.SLuong AS [Số lượng]\nFROM dbo.CC AS C\nINNER JOIN dbo.NCC AS N ON C.MaNCC = N.MaNCC\nINNER JOIN dbo.VATTU AS V ON C.MaVT = V.MaVT\nINNER JOIN dbo.DUAN AS A ON C.MaDA = A.MaDA\nWHERE C.SLuong > 300\n  AND C.SLuong \u003c 750\nORDER BY C.MaNCC, C.MaVT, C.MaDA;"}],[{"id":"1.8","hint":"Dùng AVG trên cột DT.","prompt":"Diện tích trung bình của các tỉnh, thành phố. Sử dụng hàm AVG.","sql":"SELECT\n    AVG(DT) AS [Diện tích trung bình (km2)]\nFROM dbo.TINH_TP;"},{"id":"2.21","hint":"Nhóm theo sinh viên và dùng HAVING COUNT(Diem) >= 3.","prompt":"MSSV, họ tên sinh viên đã học và có điểm ít nhất 3 môn.","sql":"SELECT\n    S.MSSV,\n    S.HoTen,\n    COUNT(D.Diem) AS [Số môn đã có điểm]\nFROM dbo.SINHVIEN AS S\nINNER JOIN dbo.DIEMSV AS D\n    ON S.MSSV = D.MSSV\nGROUP BY S.MSSV, S.HoTen\nHAVING COUNT(D.Diem) >= 3\nORDER BY S.MSSV;"},{"id":"3.5","hint":"Tính điểm và hiệu số trước khi dùng DENSE_RANK.","prompt":"Sắp xếp các đội để biết thứ hạng. Xếp theo: 1. Tổng điểm giảm dần. 2. Hiệu số bàn thắng giảm dần. Đội bằng cả điểm và hiệu số được xếp đồng hạng. MaDoi chỉ dùng để ổn định thứ tự hiển thị.","sql":";WITH ThongKe AS\n(\n    SELECT\n        D.MaDoi,\n        D.TenDoi,\n        ISNULL(SUM(K.Diem), 0) AS TongDiem,\n        ISNULL\n        (\n            SUM\n            (\n                CAST(K.SoBanThang AS INT)\n                - CAST(K.SoBanThua AS INT)\n            ),\n            0\n        ) AS HieuSo\n    FROM dbo.Doi AS D\n    LEFT JOIN dbo.V_KetQuaTranDau AS K\n        ON D.MaDoi = K.MaDoi\n    GROUP BY D.MaDoi, D.TenDoi\n)\nSELECT\n    RANK() OVER\n    (\n        ORDER BY TongDiem DESC, HieuSo DESC\n    ) AS [Thứ hạng],\n    MaDoi,\n    TenDoi AS [Tên đội],\n    TongDiem AS [Tổng số điểm],\n    HieuSo AS [Hiệu số bàn thắng]\nFROM ThongKe\nORDER BY TongDiem DESC, HieuSo DESC, MaDoi;"}],[{"id":"2.17","hint":"Dùng NOT EXISTS để tìm sinh viên chưa đăng ký môn.","prompt":"Sinh viên chưa học môn Toán rời rạc. Hiểu là chưa đăng ký môn này, tức chưa có dòng DIEMSV.","sql":"SELECT\n    S.MSSV,\n    S.HoTen AS [Tên sinh viên]\nFROM dbo.SINHVIEN AS S\nWHERE NOT EXISTS\n(\n    SELECT 1\n    FROM dbo.DIEMSV AS D\n    INNER JOIN dbo.MONHOC AS M\n        ON D.MaMH = M.MaMH\n    WHERE D.MSSV = S.MSSV\n      AND M.TenMH = N'Toán rời rạc'\n)\nORDER BY S.MSSV;"},{"id":"2.28","hint":"Tìm sinh viên không có môn nào thiếu điểm đạt bằng NOT EXISTS lồng nhau.","prompt":"Sinh viên đã học tất cả các môn và không rớt môn nào. Mọi môn trong MONHOC phải có điểm >= 5. Môn chưa có điểm chưa được tính là đã hoàn thành.","sql":"SELECT\n    S.MSSV,\n    S.HoTen\nFROM dbo.SINHVIEN AS S\nWHERE NOT EXISTS\n(\n    SELECT 1\n    FROM dbo.MONHOC AS M\n    WHERE NOT EXISTS\n    (\n        SELECT 1\n        FROM dbo.DIEMSV AS D\n        WHERE D.MSSV = S.MSSV\n          AND D.MaMH = M.MaMH\n          AND D.Diem >= 5\n    )\n)\nORDER BY S.MSSV;"},{"id":"5.33","hint":"Với mỗi nhà cung cấp, tìm vật tư mà họ chưa cung cấp.","prompt":"Nhà cung cấp cung cấp tất cả các loại vật tư. Không tồn tại vật tư nào mà nhà cung cấp chưa cung cấp.","sql":"SELECT N.Ten AS [Tên nhà cung cấp]\nFROM dbo.NCC AS N\nWHERE NOT EXISTS\n(\n    SELECT 1\n    FROM dbo.VATTU AS V\n    WHERE NOT EXISTS\n    (\n        SELECT 1\n        FROM dbo.CC AS C\n        WHERE C.MaNCC = N.MaNCC\n          AND C.MaVT = V.MaVT\n    )\n);"}],[{"id":"2.1","hint":"Thêm sinh viên với đúng các cột và giá trị trong đề.","prompt":"Thêm sinh viên: 190001 - Đào Thị Tuyết Hoa - 08/03/2001 - Nữ - 19DTH02.","sql":"IF NOT EXISTS\n(\n    SELECT 1\n    FROM dbo.SINHVIEN\n    WHERE MSSV = '190001'\n)\nBEGIN\n    INSERT INTO dbo.SINHVIEN\n        (MSSV, HoTen, NTNS, Phai, MaLop)\n    VALUES\n        ('190001', N'Đào Thị Tuyết Hoa',\n         '20010308', 0, '19DTH02');\nEND;\nSELECT *\nFROM dbo.SINHVIEN\nWHERE MSSV = '190001';"},{"id":"2.2","hint":"Dùng UPDATE MONHOC, giới hạn đúng môn bằng WHERE.","prompt":"Đổi tên môn Lý thuyết đồ thị thành Toán rời rạc.","sql":"UPDATE dbo.MONHOC\nSET TenMH = N'Toán rời rạc'\nWHERE MaMH = 'COS202';\nSELECT *\nFROM dbo.MONHOC\nWHERE MaMH = 'COS202';"},{"id":"2.29","hint":"Xác định sinh viên chưa có điểm, xử lý dòng DIEMSV liên quan trước khi xóa sinh viên.","prompt":"Xóa tất cả sinh viên chưa dự thi môn nào. Vì đề không có cột xác nhận dự thi, quy ước: Sinh viên chưa dự thi = chưa có điểm ở bất kỳ môn nào. Cần xóa các dòng đăng ký chưa có điểm trước để không vi phạm khóa ngoại. Chạy thử trong giao dịch rồi ROLLBACK. Muốn lưu thao tác xóa thật: thay ROLLBACK bằng COMMIT.","sql":"\n    SELECT S.MSSV\n    INTO #SinhVienCanXoa\n    FROM dbo.SINHVIEN AS S\n    WHERE NOT EXISTS\n    (\n        SELECT 1\n        FROM dbo.DIEMSV AS D\n        WHERE D.MSSV = S.MSSV\n          AND D.Diem IS NOT NULL\n    );\n    DELETE D\n    FROM dbo.DIEMSV AS D\n    INNER JOIN #SinhVienCanXoa AS X\n        ON D.MSSV = X.MSSV;\n    DELETE S\n    OUTPUT\n        DELETED.MSSV AS [MSSV vừa xóa],\n        DELETED.HoTen AS [Họ tên vừa xóa]\n    FROM dbo.SINHVIEN AS S\n    INNER JOIN #SinhVienCanXoa AS X\n        ON S.MSSV = X.MSSV;\n    DROP TABLE #SinhVienCanXoa;\n"},{"prompt":"Viết giao dịch đổi tên môn COS202. Nếu có lỗi thì hoàn tác và phát lại lỗi.","sql":"BEGIN TRY\n BEGIN TRAN;\n UPDATE dbo.MONHOC SET TenMH=N'Toán rời rạc' WHERE MaMH='COS202';\n COMMIT;\nEND TRY\nBEGIN CATCH\n IF XACT_STATE() \u003c> 0 ROLLBACK;\n THROW;\nEND CATCH;","criteria":["Có BEGIN TRAN và COMMIT","UPDATE có WHERE theo mã môn","CATCH hoàn tác và phát lại lỗi"],"id":"design-7-0","design":true}],[{"id":"1.g81","prompt":"Dùng view V_LANGGIENG để liệt kê mã các tỉnh láng giềng của HCM.","hint":"View có MA_T_TP và LG. Lọc MA_T_TP = 'HCM'.","sql":"SELECT LG FROM dbo.V_LANGGIENG WHERE MA_T_TP='HCM';"},{"id":"3.g82","prompt":"Dùng view V_KetQuaTranDau để trả mã đội và tổng điểm của mỗi đội có kết quả.","hint":"View đã tính Diem theo từng trận. Nhóm theo MaDoi và SUM(Diem).","sql":"SELECT MaDoi, SUM(Diem) AS TongDiem FROM dbo.V_KetQuaTranDau GROUP BY MaDoi;"},{"id":"4.g83","prompt":"Dùng view V_KHANANGBAY để đếm số chuyến mỗi phi công có thể lái. Trả MaNV và số chuyến.","hint":"View chứa cặp MaNV, MaCB. Nhóm theo MaNV.","sql":"SELECT MaNV, COUNT(*) AS SoChuyen FROM dbo.V_KHANANGBAY GROUP BY MaNV;"},{"prompt":"Viết thủ tục dbo.DemSinhVienTheoLop nhận mã lớp và trả số sinh viên của lớp đó.","sql":"CREATE PROCEDURE dbo.DemSinhVienTheoLop @MaLop char(8)\nAS\nBEGIN\n SET NOCOUNT ON;\n SELECT COUNT(*) AS SoSV FROM dbo.SINHVIEN WHERE MaLop=@MaLop;\nEND;","criteria":["CREATE PROCEDURE có tham số mã lớp","SELECT COUNT(*) từ SINHVIEN","WHERE dùng đúng tham số"],"id":"design-8-0","design":true},{"prompt":"Viết hàm vô hướng dbo.DiemDat nhận điểm và trả BIT bằng 1 khi điểm từ 5 trở lên, còn lại bằng 0.","sql":"CREATE FUNCTION dbo.DiemDat (@Diem decimal(4,2))\nRETURNS bit\nAS\nBEGIN\n RETURN CASE WHEN @Diem >= 5 THEN 1 ELSE 0 END;\nEND;","criteria":["Khai báo tham số và RETURNS bit","Có RETURN","Xử lý ngưỡng 5 và NULL"],"id":"design-8-1","design":true},{"prompt":"Giả sử có bảng dbo.NhatKyDiem(MSSV, MaMH). Viết trigger sau khi thêm DIEMSV để ghi các cặp mã vừa thêm vào nhật ký.","sql":"CREATE TRIGGER dbo.GhiDiemMoi ON dbo.DIEMSV AFTER INSERT\nAS\nBEGIN\n SET NOCOUNT ON;\n INSERT INTO dbo.NhatKyDiem (MSSV,MaMH)\n SELECT MSSV,MaMH FROM inserted;\nEND;","criteria":["Khai báo AFTER INSERT trên DIEMSV","Đọc tất cả dòng từ inserted","INSERT vào đúng hai cột nhật ký"],"id":"design-8-2","design":true}],[{"id":"2.g91","prompt":"Liệt kê tên các chỉ mục có tên trên bảng SINHVIEN bằng danh mục hệ thống.","hint":"Dùng sys.indexes và OBJECT_ID(N'dbo.SINHVIEN').","sql":"SELECT name FROM sys.indexes WHERE object_id=OBJECT_ID(N'dbo.SINHVIEN') AND name IS NOT NULL;"},{"id":"2.g92","prompt":"Viết điều kiện lọc sinh viên sinh trong năm 2000 bằng khoảng ngày, trả MSSV và ngày sinh.","hint":"So sánh NTNS với cận đầu 20000101 và cận cuối 20010101.","sql":"SELECT MSSV, NTNS FROM dbo.SINHVIEN WHERE NTNS >= '20000101' AND NTNS \u003c '20010101';"},{"id":"2.g93","prompt":"Liệt kê tên bảng người dùng và số chỉ mục có tên của mỗi bảng. Giữ cả bảng không có chỉ mục có tên.","hint":"LEFT JOIN sys.tables với sys.indexes. Đặt điều kiện name của chỉ mục trong ON.","sql":"SELECT T.name, COUNT(I.name) AS SoChiMuc FROM sys.tables T LEFT JOIN sys.indexes I ON T.object_id=I.object_id AND I.name IS NOT NULL WHERE T.is_ms_shipped=0 GROUP BY T.name;"},{"prompt":"Viết lệnh tạo chỉ mục trên DIEMSV theo MaMH, kèm Diem để hỗ trợ truy vấn điểm theo môn. Nêu cách kiểm tra bằng kế hoạch thực thi trong SSMS.","sql":"CREATE INDEX IX_DIEMSV_MaMH ON dbo.DIEMSV(MaMH) INCLUDE (Diem);\nSET STATISTICS IO ON;\nSELECT MaMH, Diem FROM dbo.DIEMSV WHERE MaMH='COS201';\nSET STATISTICS IO OFF;","criteria":["CREATE INDEX trên MaMH","INCLUDE Diem","Dùng STATISTICS IO hoặc kế hoạch thực thi để so sánh"],"id":"design-9-0","design":true}]];
+// Luyện theo chặng dùng danh sách riêng, SQL Studio giữ bộ đề tự do.
+const freeGuidePage=guidePage, freeGuideCode=guideCode, freeNextGuide=nextGuide;
+const oldGuideIds=guideIds, freeSqlLab=sqlLab;
+let openingLegacyGuide=false;
+let courseDrafts={};
+try{courseDrafts=JSON.parse(localStorage.getItem('sqlquest-course-drafts')||'{}')}catch{}
+state.courseCode=state.courseCode||{};
+state.courseDesign=state.courseDesign||{};
+guideIds=function(i){return i<10?courseLessons[i].map(t=>t.id):oldGuideIds(i)};
+function courseLength(){return guideMode==='quiz'?L[guide].qs.length:guideMode==='code'?courseLessons[guide].length:L[guide].qs.length+courseLessons[guide].length}
+function courseIsQuiz(){return guideMode==='quiz'||(guideMode==='mixed'&&guideStep<L[guide].qs.length)}
+function courseTask(){return courseLessons[guide][guideStep-(guideMode==='mixed'?L[guide].qs.length:0)]}
+function courseBar(){
+ return '<div class="bar"><button class=soft onclick="courseExit()">← Thoát chặng</button><b>Bước '+(guideStep+1)+' / '+courseLength()+'</b></div><div class=track><i style="width:'+100*guideStep/courseLength()+'%"></i></div>';
+}
+function courseExit(){let i=guide;guide=null;openLevel(i)}
+nextGuide=function(){
+ if(guide===null)return;
+ if(guide>=10){freeNextGuide();return}
+ guideStep++;guidePassed=false;
+ if(guideStep>=courseLength()){
+  let i=guide;guide=null;celebrate();
+  show('<div class="study card center"><div class=eyebrow>HOÀN THÀNH LƯỢT</div><h1>'+esc(L[i].title)+'</h1><p>Bạn đã đi hết các bước của lượt luyện.</p><button class=primary onclick="guideStart('+((i+1)%10)+')">Chặng tiếp theo →</button> <button class=soft onclick="openLevel('+i+')">Về bài học</button></div>');
+ }else guidePage();
+};
+guidePage=function(){
+ if(guide===null||guide>=10){freeGuidePage();return}
+ if(!courseIsQuiz()){guideCode();return}
+ let i=guide,j=guideStep,q=L[i].qs[j],opts=shuffle([0,1,2]);
+ nav(0);show('<div class="study">'+courseBar()+'<div class=card><div class=eyebrow>TRẮC NGHIỆM · '+esc(L[i].title)+'</div><h2>'+esc(q[0])+'</h2><div id=courseOptions></div><div id=courseFeedback></div></div></div>');
+ opts.forEach((n,k)=>{
+  let b=document.createElement('button');b.className='answer';b.textContent='ABC'[k]+'　'+q[n+1];
+  b.onclick=()=>{
+   let right=n===0,key=i+'-'+j;
+   $('courseOptions').querySelectorAll('button').forEach(x=>x.disabled=true);
+   b.classList.add(right?'good':'bad');recordStudy('t:'+i+':'+j,right);
+   if(right){state.ok[key]=1;delete state.bad[key]}else state.bad[key]=1;save();
+   $('courseFeedback').innerHTML='<div class="sqlhint '+(right?'sqlok':'sqlerr')+'"><b>'+(right?'Chính xác':'Đáp án đúng '+esc(q[1]))+'</b><p>'+esc(q[4])+'</p></div><button class="primary wide" onclick="nextGuide()">Bước tiếp theo →</button>';
+  };$('courseOptions').appendChild(b);
+ });
+};
+guideCode=function(){
+ if(guide===null||guide>=10){openingLegacyGuide=true;try{freeGuideCode()}finally{openingLegacyGuide=false}return}
+ let t=courseTask();if(!t)return;
+ if(t.design){courseDesignPage(t);return}
+ let db=+t.id[0],i=guide;nav(0);
+ show('<div class="study">'+courseBar()+'<div class=card><div class=eyebrow>TỰ VIẾT SQL · '+esc(L[i].title)+'</div><h2>'+esc(t.prompt)+'</h2><p class=muted>Cơ sở dữ liệu mẫu · '+esc(L[db+9].title)+'</p><details><summary>Tra bảng và cột</summary><pre>'+esc(schemas[db-1])+'</pre></details><textarea id=courseBox class=sqlbox spellcheck=false placeholder="Viết T-SQL của bạn…"></textarea><div class=sqlbar><button class=primary id=courseRun>▶ Chạy và chấm</button><button class=soft id=courseHint>Gợi ý</button></div><div id=courseFeedback></div><details><summary>Xem lời giải mẫu</summary><pre>'+esc(t.sql)+'</pre></details></div><button class="soft wide" id=courseContinue disabled>Bước tiếp theo →</button></div>');
+ let box=$('courseBox');box.value=courseDrafts[t.id]||'';
+ box.oninput=()=>{courseDrafts[t.id]=box.value;guidePassed=false;$('courseContinue').disabled=true;try{localStorage.setItem('sqlquest-course-drafts',JSON.stringify(courseDrafts))}catch{}};
+ $('courseHint').onclick=()=>{$('courseFeedback').innerHTML='<div class=lessonintro>'+esc(t.hint)+'</div>'};
+ $('courseContinue').onclick=()=>{if(guidePassed)nextGuide()};
+ $('courseRun').onclick=()=>runCourse(t);
+ box.onkeydown=e=>{if(e.ctrlKey&&e.key==='Enter'){e.preventDefault();runCourse(t)}};
+ if(hostedPage){
+  $('courseRun').disabled=true;
+  $('courseFeedback').innerHTML='<div class=note>Bản GitHub Pages lưu bản nháp và hiển thị lời giải. Để chạy và chấm T-SQL, mở SQL Quest trên Windows.</div>';
+  let b=document.createElement('button');b.className='soft wide';b.textContent='Đã đối chiếu lời giải · Tiếp tục';b.onclick=()=>nextGuide();$('courseFeedback').after(b);
+ }
+};
+function courseDesignPage(t){
+ nav(0);
+ show('<div class="study">'+courseBar()+'<div class=card><div class=eyebrow>VIẾT CẤU TRÚC SQL · '+esc(L[guide].title)+'</div><h2>'+esc(t.prompt)+'</h2><p class=muted>Viết bản nháp rồi mở lời giải để tự đối chiếu từng tiêu chí. Bài này được tự đánh giá, chưa thực thi trên SQL Server.</p><textarea id=courseBox class=sqlbox spellcheck=false placeholder="Viết T-SQL của bạn…"></textarea><details><summary>Lời giải và tiêu chí đối chiếu</summary><pre>'+esc(t.sql)+'</pre><div id=designChecks></div></details><p id=designScore class=muted></p></div><button class="soft wide" id=courseContinue disabled>Bước tiếp theo →</button></div>');
+ let box=$('courseBox');box.value=courseDrafts[t.id]||'';
+ let checks=$('designChecks');
+ t.criteria.forEach(c=>{let label=document.createElement('label');label.className='checklabel';let input=document.createElement('input');input.type='checkbox';label.append(input,document.createTextNode(' '+c));checks.appendChild(label)});
+ let update=()=>{let n=[...checks.querySelectorAll('input')].filter(x=>x.checked).length;$('designScore').textContent='Tự đối chiếu '+n+' / '+t.criteria.length+' tiêu chí.';$('courseContinue').disabled=!box.value.trim()||n!==t.criteria.length};
+ checks.onchange=update;
+ box.oninput=()=>{courseDrafts[t.id]=box.value;checks.querySelectorAll('input').forEach(x=>x.checked=false);try{localStorage.setItem('sqlquest-course-drafts',JSON.stringify(courseDrafts))}catch{}update()};
+ $('courseContinue').onclick=()=>{state.courseDesign[t.id]=1;save();nextGuide()};update();
+}
+async function runCourse(t){
+ if(hostedPage)return;
+ let box=$('courseBox'),out=$('courseFeedback'),button=$('courseRun'),sql=box.value.trim();
+ if(!sql){out.innerHTML='<div class=note>Hãy nhập SQL trước khi chạy.</div>';return}
+ button.disabled=true;out.innerHTML='<div class=note>Đang chạy…</div>';guidePassed=false;$('courseContinue').disabled=true;
+ try{
+  let r=await fetch('/query',{method:'POST',headers:{'Content-Type':'application/json','X-Quest':LAB_TOKEN},body:JSON.stringify({id:t.id,sql})});
+  let d=await r.json();
+  if(d.error){out.innerHTML='<div class="sqlhint sqlerr"><b>SQL báo lỗi</b><p>'+esc(d.error)+'</p>'+esc(d.hint||t.hint)+'</div>';recordStudy(t.id,false);return}
+  out.innerHTML='<div class="sqlhint '+(d.correct?'sqlok':'sqlerr')+'"><b>'+(d.correct?'✓ Đúng · 100/100':'Chưa khớp · 0/100')+'</b><p>'+esc(d.correct?d.hint:t.hint)+'</p></div>'+renderResult(d.result);
+  recordStudy(t.id,d.correct);
+  if(d.correct){guidePassed=true;state.courseCode[t.id]=1;state.guided[t.id]=1;save();$('courseContinue').disabled=false}
+ }catch{out.innerHTML='<div class="sqlhint sqlerr">Chưa kết nối được máy chủ SQL Quest cục bộ.</div>'}
+ finally{button.disabled=false}
+}
+sqlLab=function(){if(!openingLegacyGuide)guide=null;freeSqlLab();
+ if(!openingLegacyGuide){let title=app.querySelector('.eyebrow');if(title)title.textContent='SQL STUDIO · LUYỆN TỰ DO'}
+};
+// Hiển thị riêng tiến độ bài viết của từng chặng.
+const oldGuideProgress=guideProgress;
+guideProgress=function(i){return i<10?courseLessons[i].filter(t=>t.design?state.courseDesign[t.id]:state.courseCode[t.id]).length:oldGuideProgress(i)};
+const lessonOpen=openLevel, lessonStart=guideStart;
+guideStart=function(i){if(i>=10&&i<15){openLevel(i);return}lessonStart(i)};
+openLevel=function(i){
+ guide=null;
+ if(i<10){lessonOpen(i);return}
+ if(i>=15){lessonOpen(i);return}
+ nav(1);
+ show('<div class=study><div class=bar><button class=soft onclick="home(1)">← Bộ thực hành</button><small>Luyện tự do</small></div><div class=card><div class=eyebrow>BỘ ĐỀ THỰC HÀNH RIÊNG</div><h1>'+esc(L[i].title)+'</h1><p class=muted>Chọn một đề trong tệp thực hành để mở SQL Studio.</p>'+L[i].qs.map((q,j)=>'<button class=searchitem onclick="openFreeTask('+i+','+j+')"><span>Bài '+esc(q[2])+' · '+esc(q[0])+'</span><span>→</span></button>').join('')+'</div></div>');
+};
+function openFreeTask(i,j){
+ if(!L[i]?.qs[j])return;
+ labDb=i;labNo=j;sqlLab();
+ if($('labdb')&&$('labno')){$('labdb').value=i;$('labno').value=j;loadLabTask()}
+}
+
+home(0);
+</script>
+<!-- COURSE PRACTICE END -->
+</html>
